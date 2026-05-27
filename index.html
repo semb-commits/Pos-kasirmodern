@@ -7,122 +7,266 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-  body { background: #0f172a; color: #e2e8f0; font-family: 'Inter', sans-serif; }
+  body { background: #0f172a; color: #e2e8f0; }
+ .page { display: none; }
+ .page.active { display: block; }
 </style>
 </head>
-<body class="flex">
+<body class="flex flex-col md:flex-row">
+
+<button id="menuBtn" class="md:hidden p-4 bg-slate-900 border-b border-slate-800">
+  ☰ Menu
+</button>
 
 <!-- Sidebar -->
-<div class="w-64 bg-slate-900 h-screen p-4 border-r border-slate-800">
+<div id="sidebar" class="hidden md:block w-64 bg-slate-900 md:h-screen p-4 border-r border-slate-800 fixed md:static z-50 h-full">
   <div class="flex items-center gap-2 mb-8">
     <div class="w-8 h-8 bg-green-500 rounded-lg"></div>
     <h1 class="text-xl font-bold">SPOS</h1>
   </div>
   <nav class="space-y-2">
-    <a class="flex items-center gap-3 px-3 py-2 bg-green-600 rounded-lg">Dashboard</a>
-    <a class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Kasir (POS)</a>
-    <a class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Transaksi</a>
-    <a class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Produk & Stok</a>
-    <a class="flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Laporan</a>
+    <a onclick="showPage('dashboard')" class="menu-item flex items-center gap-3 px-3 py-2 bg-green-600 rounded-lg cursor-pointer">Dashboard</a>
+    <a onclick="showPage('kasir')" class="menu-item flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Kasir (POS)</a>
+    <a onclick="showPage('transaksi')" class="menu-item flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Transaksi</a>
+    <a onclick="showPage('produk')" class="menu-item flex items-center gap-3 px-3 py-2 hover:bg-slate-800 rounded-lg cursor-pointer">Produk & Stok</a>
   </nav>
 </div>
 
 <!-- Main Content -->
-<div class="flex-1 p-6 overflow-y-auto">
-  <div class="mb-6">
-    <h2 class="text-2xl font-bold">Dashboard</h2>
-    <p class="text-slate-400">Selamat datang kembali, Admin</p>
+<div class="flex-1 p-4 md:p-6 overflow-y-auto">
+
+  <!-- PAGE DASHBOARD -->
+  <div id="dashboard" class="page active">
+    <h2 class="text-xl md:text-2xl font-bold mb-6">Dashboard</h2>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <p class="text-slate-400 text-sm">Total Penjualan</p>
+        <p class="text-xl md:text-2xl font-bold text-green-400">Rp28.540.000</p>
+      </div>
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <p class="text-slate-400 text-sm">Total Transaksi</p>
+        <p class="text-xl md:text-2xl font-bold">732</p>
+      </div>
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <p class="text-slate-400 text-sm">Pelanggan Aktif</p>
+        <p class="text-xl md:text-2xl font-bold">842</p>
+      </div>
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <p class="text-slate-400 text-sm">Produk Terjual</p>
+        <p class="text-xl md:text-2xl font-bold">1,254</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <h3 class="font-semibold mb-4">Grafik Penjualan 7 Hari</h3>
+        <canvas id="salesChart"></canvas>
+      </div>
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <h3 class="font-semibold mb-4">Penjualan Berdasarkan Metode</h3>
+        <canvas id="paymentChart"></canvas>
+      </div>
+    </div>
   </div>
 
-  <!-- Stats Cards -->
-  <div class="grid grid-cols-4 gap-4 mb-6">
-    <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-      <p class="text-slate-400 text-sm">Total Penjualan</p>
-      <p class="text-2xl font-bold text-green-400">Rp28.540.000</p>
-      <p class="text-xs text-green-400">+10.2% dari kemarin</p>
-    </div>
-    <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-      <p class="text-slate-400 text-sm">Total Transaksi</p>
-      <p class="text-2xl font-bold">732</p>
-    </div>
-    <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-      <p class="text-slate-400 text-sm">Pelanggan Aktif</p>
-      <p class="text-2xl font-bold">842</p>
-    </div>
-    <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-      <p class="text-slate-400 text-sm">Produk Terjual</p>
-      <p class="text-2xl font-bold">1,254</p>
+  <!-- PAGE KASIR -->
+  <div id="kasir" class="page">
+    <h2 class="text-xl md:text-2xl font-bold mb-6">Kasir (POS)</h2>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+      <!-- List Produk -->
+      <div class="lg:col-span-2 bg-slate-800 p-4 rounded-xl">
+        <h3 class="font-semibold mb-4">Pilih Produk</h3>
+        <div id="productList" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+          <!-- Produk di-generate lewat JS -->
+        </div>
+      </div>
+
+      <!-- Keranjang -->
+      <div class="bg-slate-800 p-4 rounded-xl">
+        <h3 class="font-semibold mb-4">Keranjang</h3>
+        <div id="cart" class="space-y-2 mb-4 max-h-64 overflow-y-auto">
+          <p class="text-slate-400 text-sm">Keranjang kosong</p>
+        </div>
+        <div class="border-t border-slate-700 pt-4">
+          <div class="flex justify-between mb-2">
+            <span>Total:</span>
+            <span id="total" class="font-bold text-green-400">Rp0</span>
+          </div>
+          <button onclick="checkout()" class="w-full bg-green-600 hover:bg-green-700 py-2 rounded-lg font-semibold">
+            Bayar
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Charts -->
-  <div class="grid grid-cols-2 gap-4 mb-6">
-    <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-      <h3 class="font-semibold mb-4">Grafik Penjualan 7 Hari</h3>
-      <canvas id="salesChart"></canvas>
-    </div>
-    <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-      <h3 class="font-semibold mb-4">Penjualan Berdasarkan Metode</h3>
-      <canvas id="paymentChart"></canvas>
+  <!-- PAGE PRODUK -->
+  <div id="produk" class="page">
+    <h2 class="text-xl md:text-2xl font-bold mb-6">Produk & Stok</h2>
+    <div class="bg-slate-800 p-4 rounded-xl overflow-x-auto">
+      <table class="w-full text-sm min-w-[400px]">
+        <thead class="text-slate-400 border-b border-slate-700">
+          <tr>
+            <th class="text-left pb-2">Nama Produk</th>
+            <th class="text-left pb-2">Harga</th>
+            <th class="text-left pb-2">Stok</th>
+          </tr>
+        </thead>
+        <tbody id="productTable">
+        </tbody>
+      </table>
     </div>
   </div>
 
-  <!-- Table -->
-  <div class="bg-slate-800 p-4 rounded-xl border-slate-700">
-    <h3 class="font-semibold mb-4">Produk Terlaris</h3>
-    <table class="w-full text-sm">
-      <thead class="text-slate-400 border-b border-slate-700">
-        <tr>
-          <th class="text-left pb-2">Produk</th>
-          <th class="text-left pb-2">Terjual</th>
-          <th class="text-left pb-2">Pendapatan</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr class="border-b border-slate-700">
-          <td class="py-2">Kopi Susu Gula Aren</td>
-          <td>423 pcs</td>
-          <td>Rp6.480.000</td>
-        </tr>
-        <tr class="border-b border-slate-700">
-          <td class="py-2">Ayam Geprek Sambal Matah</td>
-          <td>312 pcs</td>
-          <td>Rp4.680.000</td>
-        </tr>
-        <tr>
-          <td class="py-2">Es Teh Manis</td>
-          <td>289 pcs</td>
-          <td>Rp2.890.000</td>
-        </tr>
-      </tbody>
-    </table>
+  <!-- PAGE TRANSAKSI -->
+  <div id="transaksi" class="page">
+    <h2 class="text-xl md:text-2xl font-bold mb-6">Transaksi</h2>
+    <div class="bg-slate-800 p-4 rounded-xl">
+      <p class="text-slate-400">Belum ada transaksi</p>
+    </div>
   </div>
 </div>
 
 <script>
-// Line Chart
+// Data produk contoh
+let products = [
+  {id: 1, nama: "Kopi Susu Gula Aren", harga: 15000, stok: 50},
+  {id: 2, nama: "Ayam Geprek", harga: 18000, stok: 30},
+  {id: 3, nama: "Es Teh Manis", harga: 8000, stok: 100},
+  {id: 4, nama: "Nasi Goreng", harga: 20000, stok: 25},
+  {id: 5, nama: "Mie Ayam", harga: 16000, stok: 40},
+  {id: 6, nama: "Jus Alpukat", harga: 12000, stok: 35}
+];
+
+let cart = [];
+
+// Navigasi halaman
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('bg-green-600'));
+  event.target.classList.add('bg-green-600');
+
+  if(window.innerWidth < 768) {
+    document.getElementById('sidebar').classList.add('hidden');
+  }
+}
+
+// Load produk ke halaman kasir
+function loadProducts() {
+  const list = document.getElementById('productList');
+  const table = document.getElementById('productTable');
+
+  list.innerHTML = '';
+  table.innerHTML = '';
+
+  products.forEach(p => {
+    // Untuk halaman kasir
+    list.innerHTML += `
+      <div onclick="addToCart(${p.id})" class="bg-slate-700 p-3 rounded-lg cursor-pointer hover:bg-slate-600">
+        <p class="font-semibold text-sm">${p.nama}</p>
+        <p class="text-green-400 text-sm">Rp${p.harga.toLocaleString('id-ID')}</p>
+        <p class="text-slate-400 text-xs">Stok: ${p.stok}</p>
+      </div>
+    `;
+
+    // Untuk halaman produk
+    table.innerHTML += `
+      <tr class="border-b border-slate-700">
+        <td class="py-2">${p.nama}</td>
+        <td>Rp${p.harga.toLocaleString('id-ID')}</td>
+        <td>${p.stok}</td>
+      </tr>
+    `;
+  });
+}
+
+// Tambah ke keranjang
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(c => c.id === id);
+
+  if(existing) {
+    existing.qty += 1;
+  } else {
+    cart.push({...product, qty: 1});
+  }
+
+  renderCart();
+}
+
+// Render keranjang
+function renderCart() {
+  const cartDiv = document.getElementById('cart');
+  const totalSpan = document.getElementById('total');
+
+  if(cart.length === 0) {
+    cartDiv.innerHTML = '<p class="text-slate-400 text-sm">Keranjang kosong</p>';
+    totalSpan.textContent = 'Rp0';
+    return;
+  }
+
+  let total = 0;
+  cartDiv.innerHTML = '';
+
+  cart.forEach(item => {
+    total += item.harga * item.qty;
+    cartDiv.innerHTML += `
+      <div class="flex justify-between items-center bg-slate-700 p-2 rounded">
+        <div>
+          <p class="text-sm">${item.nama}</p>
+          <p class="text-xs text-slate-400">${item.qty} x Rp${item.harga.toLocaleString('id-ID')}</p>
+        </div>
+        <button onclick="removeFromCart(${item.id})" class="text-red-400 text-sm">X</button>
+      </div>
+    `;
+  });
+
+  totalSpan.textContent = 'Rp' + total.toLocaleString('id-ID');
+}
+
+// Hapus dari keranjang
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id!== id);
+  renderCart();
+}
+
+// Checkout
+function checkout() {
+  if(cart.length === 0) {
+    alert('Keranjang kosong!');
+    return;
+  }
+  alert('Transaksi berhasil!');
+  cart = [];
+  renderCart();
+}
+
+// Toggle menu HP
+document.getElementById('menuBtn').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('hidden');
+}
+
+// Load grafik
 new Chart(document.getElementById('salesChart'), {
   type: 'line',
   data: {
     labels: ['20 Mei', '21 Mei', '22 Mei', '23 Mei', '24 Mei', '25 Mei', '26 Mei'],
     datasets: [{
-      label: 'Penjualan',
       data: [1200000, 1900000, 1500000, 2100000, 1800000, 2300000, 2540000],
       borderColor: '#22c55e',
-      backgroundColor: 'rgba(34, 197, 94, 0.2)',
       tension: 0.4
     }]
   },
-  options: { 
-    plugins: { legend: { display: false } },
-    scales: { 
-      y: { ticks: { color: '#94a3b8' } },
-      x: { ticks: { color: '#94a3b8' } }
-    }
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } }
   }
 });
 
-// Doughnut Chart
 new Chart(document.getElementById('paymentChart'), {
   type: 'doughnut',
   data: {
@@ -132,9 +276,12 @@ new Chart(document.getElementById('paymentChart'), {
       backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b', '#ef4444']
     }]
   },
-  options: { plugins: { legend: { position: 'bottom', labels: { color: '#e2e8f0' } }
+  options: { responsive: true }
 });
+
+// Load data pas pertama kali
+loadProducts();
 </script>
 
 </body>
-    </html>
+      </html>
